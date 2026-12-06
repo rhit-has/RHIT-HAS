@@ -1,16 +1,32 @@
-## Hi there 👋
+# Hi, I'm Elijah (SeongGwan) Ha
 
-<!--
-**rhit-has/RHIT-HAS** is a ✨ _special_ ✨ repository because its `README.md` (this file) appears on your GitHub profile.
+CS student at Rose-Hulman Institute of Technology (May 2027), minor in Economics.
+I build software for markets: trading systems in C++, ML models for macro and credit, and data pipelines.
 
-Here are some ideas to get you started:
+Previously: KB Securities (built a Python investor-prospecting tool still used division-wide) · Deloitte Strategy, Risk & Transactions · McKinsey student researcher · Republic of Korea Air Force
 
-- 🔭 I’m currently working on ...
-- 🌱 I’m currently learning ...
-- 👯 I’m looking to collaborate on ...
-- 🤔 I’m looking for help with ...
-- 💬 Ask me about ...
-- 📫 How to reach me: ...
-- 😄 Pronouns: ...
-- ⚡ Fun fact: ...
--->
+📫 [LinkedIn](https://www.linkedin.com/in/seonggwan-ha-8107751b3) · elijahha12@gmail.com
+
+---
+
+## Projects
+
+### Solo projects
+
+| Project | What it is | Stack |
+|---|---|---|
+| **Limit Order Book & Matching Engine** *(in progress)* | Order book and matching engine, with milestones for correctness, benchmarking, latency, and concurrency | C++ |
+
+### Team projects (my role)
+
+| Project | My contribution | Stack |
+|---|---|---|
+| **[Corporate Bond Spread Prediction](https://github.com/rhit-has/CorporateBondSpreadPrediction)** (CSSE 415) | Forecasts the Baa–10Y credit spread at 1/7/28-day horizons; 71.4% out-of-sample directional accuracy (7-day). **Led it:** research plan, data pipeline and macro features, random forest, ensemble design, and backtest methodology | Python, XGBoost, scikit-learn |
+| **PBC Linear Real-Time Tracking Platform** (client capstone) | Real-time pipeline for ~4,000 BLE beacons: Aruba → MQTT → PostgreSQL, linked to ERP job data. [Design write-up](#) | PostgreSQL, MQTT, BLE |
+| **[WoofDecoder](https://github.com/rhit-has/dog-vocal-interpreter)** (multimodal classifier) | Designed the CLIP-based scene-context branch and built the scene-feature pipeline used in late fusion | Python, CLIP |
+| **Scheme Interpreter** | Lexical scoping, closures, and a CPS conversion of the evaluator | Racket |
+
+---
+
+**Languages:** Python · C++ · C · Java · SQL · JavaScript · R
+**Focus areas:** trading systems · market microstructure · ML for finance · real-time data pipelines
