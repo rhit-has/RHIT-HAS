@@ -1,32 +1,54 @@
-# Hi, I'm Elijah (SeongGwan) Ha
+[![CI](https://github.com/rhit-has/orderbook/actions/workflows/ci.yml/badge.svg)](https://github.com/rhit-has/orderbook/actions/workflows/ci.yml)
 
-CS student at Rose-Hulman Institute of Technology (May 2027), minor in Economics.
-I build software for markets: trading systems in C++, ML models for macro and credit, and data pipelines.
+# Limit Order Book & Matching Engine (C++17)
 
-Previously: KB Securities (built a Python investor-prospecting tool still used division-wide) · Deloitte Strategy, Risk & Transactions · McKinsey student researcher · Republic of Korea Air Force
+A limit order book and matching engine built correctness-first: get the matching rules right with standard containers, prove them with tests, then benchmark and optimize.
 
-📫 [LinkedIn](https://www.linkedin.com/in/seonggwan-ha-8107751b3) · elijahha12@gmail.com
+**Status:** v1 matching core is complete and tested. Next: market orders and benchmarks.
 
----
+## Features
 
-## Projects
+- **Price-time priority:** better prices fill first; at the same price, earlier orders fill first
+- **Partial fills and multi-level sweeps:** one order can fill against many resting orders across price levels
+- **Price improvement:** a marketable order fills at the resting order's price, not its own limit
+- **Cancel and modify:** modify returns any trades a new price creates
+- **Input validation:** rejects duplicate IDs, zero quantity, and non-positive prices. A rejected modify leaves the original order untouched.
 
-### Solo projects
+## Design
 
-| Project | What it is | Stack |
+| Component | Structure | Why |
 |---|---|---|
-| **Limit Order Book & Matching Engine** *(in progress)* | Order book and matching engine, with milestones for correctness, benchmarking, latency, and concurrency | C++ |
+| Prices | `int64_t` ticks (cents) | Floating-point prices can split one price into two levels; integer ticks can't |
+| Bids / asks | `std::map` (bids high→low, asks low→high) | Best price is always at `begin()` |
+| Price level | FIFO `std::deque` of orders | Preserves time priority |
+| Order lookup | `unordered_map` from order ID to (side, price) | Cancel jumps straight to the level |
 
-### Team projects (my role)
+**Complexity:** add is O(log n) to find the level, where n is the number of price levels. Cancel is O(log n + k), where k is the number of orders resting at that price, because removal scans the level's queue.
 
-| Project | My contribution | Stack |
-|---|---|---|
-| **[Corporate Bond Spread Prediction](https://github.com/rhit-has/CorporateBondSpreadPrediction)** (CSSE 415) | Forecasts the Baa–10Y credit spread at 1/7/28-day horizons; 71.4% out-of-sample directional accuracy (7-day). **Led it:** research plan, data pipeline and macro features, random forest, ensemble design, and backtest methodology | Python, XGBoost, scikit-learn |
-| **PBC Linear Real-Time Tracking Platform** (client capstone) | Real-time pipeline for ~4,000 BLE beacons: Aruba → MQTT → PostgreSQL, linked to ERP job data. [Design write-up](#) | PostgreSQL, MQTT, BLE |
-| **[WoofDecoder](https://github.com/rhit-has/dog-vocal-interpreter)** (multimodal classifier) | Designed the CLIP-based scene-context branch and built the scene-feature pipeline used in late fusion | Python, CLIP |
-| **Scheme Interpreter** | Lexical scoping, closures, and a CPS conversion of the evaluator | Racket |
+## Testing
 
----
+- 10 unit tests covering matching, time priority, partial fills, price improvement, cancel, modify, and invalid input
+- Uses a `CHECK` macro rather than `assert`, so the tests still run in Release builds
+- CI runs every push on GCC and Clang (Debug and Release, warnings treated as errors), plus a run under AddressSanitizer and UBSan
 
-**Languages:** Python · C++ · C · Java · SQL · JavaScript · R
-**Focus areas:** trading systems · market microstructure · ML for finance · real-time data pipelines
+## Build and run
+
+```bash
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build
+./build/orderbook_demo
+ctest --test-dir build --output-on-failure
+```
+
+## Known limitations
+
+- Modify is cancel + re-submit, so the order always loses time priority, even on a quantity-only decrease (real exchanges keep it)
+- Single-threaded and in-memory, with no persistence
+- `std::map` and `std::deque` are simple but not cache-friendly, which the benchmarks will measure
+
+## Roadmap
+
+1. **Market orders** and a depth snapshot (top N levels per side)
+2. **Benchmarks:** throughput and median/p99 latency on a replay of millions of orders
+3. **Optimization:** flat array-based price levels and fewer heap allocations in the hot path, with before/after numbers
+4. **Concurrency:** a lock-free single-producer/single-consumer ring buffer between market-data input and matching
